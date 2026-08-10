@@ -1,0 +1,11 @@
+{
+  "schema_version": "1",
+  "cohort_root": "outputs/e3_benign_final",
+  "expected_runs": 50,
+  "selected_runs": 50,
+  "completed_selected_runs": 50,
+  "failed_runs": [],
+  "complete_for_selected": true,
+  "complete_for_full_preregistration": true,
+  "wall_time_seconds": 152.06
+}

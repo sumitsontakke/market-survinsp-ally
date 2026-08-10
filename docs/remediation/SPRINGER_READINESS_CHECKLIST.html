@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Springer Submission Readiness Tracker</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #1f2937;
+      --muted: #64748b;
+      --line: #d9dee7;
+      --done: #157f56;
+      --active: #2563eb;
+      --review: #a16207;
+      --blocked: #b42318;
+      --soft: #eef2f7;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", Arial, sans-serif;
+      line-height: 1.45;
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: end;
+      padding: 24px 0 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 4vw, 42px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      max-width: 780px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button, select {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 9px 11px;
+      min-height: 38px;
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:hover, select:hover {
+      border-color: #94a3b8;
+    }
+
+    main {
+      padding: 18px 0 36px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      min-height: 102px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 28px;
+      margin-bottom: 4px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .progress {
+      height: 12px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress > div {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--done), var(--active));
+      transition: width 160ms ease;
+    }
+
+    .notice {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-left: 5px solid var(--review);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 0 0 16px;
+    }
+
+    .notice b {
+      color: #713f12;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+
+    .filters label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin: 14px 0;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 16px;
+      background: #fbfcfe;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .section-meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .pill.done {
+      color: var(--done);
+      background: #eaf7f0;
+      border-color: #b8e3cb;
+    }
+
+    .pill.active {
+      color: var(--active);
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .pill.review {
+      color: var(--review);
+      background: #fef9c3;
+      border-color: #fde68a;
+    }
+
+    .pill.blocked {
+      color: var(--blocked);
+      background: #fff1f2;
+      border-color: #fecdd3;
+    }
+
+    .task {
+      display: grid;
+      grid-template-columns: 30px minmax(160px, 1fr) 110px 110px 130px;
+      gap: 12px;
+      align-items: start;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .task:last-child {
+      border-bottom: 0;
+    }
+
+    .task input {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--done);
+    }
+
+    .task-title {
+      font-weight: 650;
+      margin-bottom: 3px;
+    }
+
+    .task-detail {
+      color: var(--muted);
+      font-size: 13px;
+      max-width: 740px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .priority {
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .priority.p0 {
+      color: var(--blocked);
+    }
+
+    .priority.p1 {
+      color: var(--review);
+    }
+
+    .priority.p2 {
+      color: var(--active);
+    }
+
+    .links {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .linkbox {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .linkbox a {
+      color: var(--active);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    .linkbox a:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      background: var(--soft);
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 1px 4px;
+      font-size: 0.94em;
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 12px;
+      padding: 20px 0 8px;
+    }
+
+    @media (max-width: 900px) {
+      .topbar, .section-header {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        justify-content: flex-start;
+      }
+
+      .summary, .links {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .task {
+        grid-template-columns: 30px 1fr;
+      }
+
+      .task .pill, .task .meta, .task .priority {
+        grid-column: 2;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .wrap {
+        width: min(100% - 20px, 1180px);
+      }
+
+      .summary, .links {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .actions, .filters {
+        display: none;
+      }
+
+      .metric, .section, .linkbox {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div>
+        <h1>Springer Submission Readiness Tracker</h1>
+        <p class="sub">Market Surveillance Inspector Ally audit remediation tracker. Current checkpoint: final E3 benign-FPR cohort completed on 2026-08-10; next gates are matched v4 family-disjoint evidence, manuscript integration, and submission packaging.</p>
+      </div>
+      <div class="actions">
+        <button id="printBtn" type="button">Print/PDF</button>
+        <button id="exportBtn" type="button">Export Snapshot</button>
+        <button id="resetBtn" type="button">Reset Local Checks</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="summary" aria-label="Project summary">
+      <div class="metric">
+        <strong id="overallPct">0%</strong>
+        <span>Overall checklist completion</span>
+        <div class="progress" aria-hidden="true"><div id="overallBar"></div></div>
+      </div>
+      <div class="metric">
+        <strong id="criticalCount">0</strong>
+        <span>P0 or P1 tasks still open</span>
+      </div>
+      <div class="metric">
+        <strong id="submissionState">Evidence</strong>
+        <span>Submission state</span>
+      </div>
+      <div class="metric">
+        <strong id="nextGate">B/S</strong>
+        <span>Next gate: matched v4 plus manuscript integration</span>
+      </div>
+    </section>
+
+    <div class="notice">
+      <b>Main-branch gate:</b> do not merge as Springer-ready until Workstream B matched v4 family-disjoint results, manuscript FIXME cleanup, external-baseline boundary, and reviewer sign-off are either completed or explicitly documented as limitations. E3 benign-only FPR is now final and verified.
+    </div>
+
+    <div class="filters">
+      <label for="statusFilter">Status</label>
+      <select id="statusFilter">
+        <option value="all">All</option>
+        <option value="open">Open only</option>
+        <option value="done">Done only</option>
+      </select>
+
+      <label for="priorityFilter">Priority</label>
+      <select id="priorityFilter">
+        <option value="all">All priorities</option>
+        <option value="P0">P0</option>
+        <option value="P1">P1</option>
+        <option value="P2">P2</option>
+        <option value="P3">P3</option>
+      </select>
+    </div>
+
+    <div id="sections"></div>
+
+    <section class="links" aria-label="Important files">
+      <div class="linkbox">
+        <b>Remediation Plan</b><br>
+        <a href="EXECUTION_PLAN.md">docs/remediation/EXECUTION_PLAN.md</a>
+      </div>
+      <div class="linkbox">
+        <b>Next Experiments</b><br>
+        <a href="NEXT_DOCKER_EXPERIMENTS.md">docs/remediation/NEXT_DOCKER_EXPERIMENTS.md</a>
+      </div>
+      <div class="linkbox">
+        <b>Evidence Package</b><br>
+        <a href="SPRINGER_EVIDENCE_PACKAGE.md">docs/remediation/SPRINGER_EVIDENCE_PACKAGE.md</a>
+      </div>
+      <div class="linkbox">
+        <b>Threshold Policy</b><br>
+        <a href="THRESHOLD_POLICY_NOTE.md">docs/remediation/THRESHOLD_POLICY_NOTE.md</a>
+      </div>
+      <div class="linkbox">
+        <b>Artifact Provenance</b><br>
+        <a href="ARTIFACT_PROVENANCE.md">docs/remediation/ARTIFACT_PROVENANCE.md</a>
+      </div>
+      <div class="linkbox">
+        <b>GitHub Paper Sources</b><br>
+        <code>docs/papers/</code>
+      </div>
+    </section>
+
+    <footer>
+      Local checkbox state is stored in browser localStorage for this file. Source of truth remains the repository artifacts, Docker outputs, and manuscript diffs.
+    </footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "springer-readiness-checklist-v1";
+
+    const sections = [
+      {
+        name: "Audit Integrity And Bibliography",
+        meta: "Workstream A plus reference hygiene",
+        tasks: [
+          ["A1", "Remove withdrawn preprint PDFs", "Verify public repo no longer carries withdrawn paper PDFs.", "Done", "P0", "Codex"],
+          ["A2", "Add withdrawal notices", "README and CITATIONS carry explicit withdrawal markers.", "Done", "P0", "Codex"],
+          ["A3", "Correct audited bibliography records", "Cao 2014, Koh 2021, Byrd 2020, and Cont 2001 corrected across manuscript copies.", "Done", "P0", "Codex"],
+          ["A4", "Patch bibliography fixer script", "Future Workstream A reruns should preserve corrected records.", "Done", "P1", "Codex"],
+          ["A5", "Run verify_A.ps1", "Verification passed on 2026-08-10.", "Done", "P1", "Codex"]
+        ]
+      },
+      {
+        name: "Statistics And Reports",
+        meta: "Workstream C",
+        tasks: [
+          ["C1", "Relabel AUC CIs", "Use Hanley-McNeil approximate wording; remove DeLong-equivalent claim.", "Done", "P0", "Codex"],
+          ["C2", "Make bootstrap seeds deterministic", "Replace process-dependent family hash with fixed family seed map.", "Done", "P1", "Codex"],
+          ["C3", "Remove universal recall chance baseline", "Recall chance depends on predicted-positive rate; report no universal chance value.", "Done", "P0", "Codex"],
+          ["C4", "Regenerate C outputs in Docker", "C_STATS_REPORT, CI table, bootstrap, Wilcoxon, chance reference, pooled-vs-mean regenerated.", "Done", "P1", "Codex"],
+          ["C5", "Run verify_C.ps1", "Verification passed and script output was cleaned to ASCII.", "Done", "P1", "Codex"]
+        ]
+      },
+      {
+        name: "Manuscript Numerical Corrections",
+        meta: "Workstream D",
+        tasks: [
+          ["D1", "Correct reported AUC values", "Manuscript copies contain 0.6385, 0.3594, and 0.4837 where audited.", "Done", "P0", "Prior"],
+          ["D2", "Correct retained/evaluation cohort size", "Cohort corrected to approximately 201 traders.", "Done", "P0", "Prior"],
+          ["D3", "Retain FIXME markers", "Structural manuscript risks remain visible for final cleanup.", "Done", "P1", "Prior"],
+          ["D4", "Run verify_D.ps1", "Verification passed on 2026-08-10.", "Done", "P1", "Codex"],
+          ["D5", "Resolve all FIXME(audit-*) sections", "Remove, rewrite, or justify every marked manuscript issue before submission.", "Open", "P0", "Milan/Codex"]
+        ]
+      },
+      {
+        name: "Figures And Visual Evidence",
+        meta: "Workstream E4",
+        tasks: [
+          ["E4-1", "Remove recall chance lines", "Family recall and recall distribution figures no longer show invalid chance recall baselines.", "Done", "P0", "Codex"],
+          ["E4-2", "Mark mixed AUC chart diagnostic-only", "Family-disjoint panel warns that it is not a matched comparison.", "Done", "P0", "Codex"],
+          ["E4-3", "Regenerate E4 figures in Docker", "All five PDF figures regenerated.", "Done", "P1", "Codex"],
+          ["E4-4", "Preview figure layouts", "Recall figures and diagnostic AUC figure visually checked.", "Done", "P1", "Codex"],
+          ["E4-5", "Select paper-ready figures", "Decide which figures enter main paper, appendix, or stay internal.", "Open", "P1", "Milan"]
+        ]
+      },
+      {
+        name: "Failure Analysis",
+        meta: "Workstream E5",
+        tasks: [
+          ["E5-1", "Rewrite clique failure subsection", "Use supported low-intensity clique evidence; remove unsupported group-size and burst-duration claims.", "Done", "P0", "Codex"],
+          ["E5-2", "State operational boundary", "No live recall fallback; class prevalence is not an FPR bound.", "Done", "P0", "Codex"],
+          ["E5-3", "Insert subsection into Springer manuscript", "Place E5 after family-disjoint result and remove the old conflicting case study.", "Open", "P0", "Codex"],
+          ["E5-4", "Milan review of failure framing", "Confirm whether E5 is main limitations text, shorter subsection, or appendix.", "Open", "P1", "Milan"],
+          ["E5-5", "Optional targeted intensity ablation", "Run focused ablation if reviewers need mechanism evidence beyond observed pattern.", "Open", "P2", "Milan/Codex"]
+        ]
+      },
+      {
+        name: "Required Experiments Before Springer-Ready",
+        meta: "Workstreams B, E1, E3",
+        tasks: [
+          ["B0", "Diagnose existing v4 no-family checkpoints", "Score cached v4_no_* checkpoints and confirm whether they show flag-most saturation.", "Done", "P1", "Codex"],
+          ["B1", "Run matched family-disjoint experiment", "Train and evaluate v1, v4, and tier-2 on matched trader-level semantics.", "Open", "P0", "Codex"],
+          ["B2", "Run MLP control", "Separate feature benefit from graph architecture benefit on the matched protocol.", "Done", "P1", "Codex"],
+          ["B3", "Replace diagnostic AUC chart", "Use B1 outputs to build a defensible main-paper cross-regime figure.", "Open", "P0", "Codex"],
+          ["E3-0", "Run existing benign FPR pilot", "Score v1 and v4 on six existing no-manipulation UI runs as pilot evidence before final cohort.", "Done", "P1", "Codex"],
+          ["E3-1", "Generate final benign-only FPR cohort", "Create the pre-registered 50-run matched Phase-G benign cohort.", "Done", "P0", "Codex"],
+          ["E3-2", "Report FPR with thresholds and CIs", "Final E3 report includes threshold policies, Wilson CIs, and 75,000 benign traders per variant.", "Done", "P0", "Codex"],
+          ["E1-1", "Run external GNN baselines", "GAT and GIN, or a clearly justified baseline boundary if not feasible.", "Open", "P1", "Codex"],
+          ["E1-2", "Document baseline protocol", "Seeds, features, splits, thresholds, and hardware recorded in reproducible form.", "Open", "P1", "Codex"]
+        ]
+      },
+      {
+        name: "Open Source Release Quality",
+        meta: "GitHub-facing repo",
+        tasks: [
+          ["OS-1", "Audit public README path", "Make setup, Docker use, expected outputs, and citation status obvious for external readers.", "Open", "P1", "Codex"],
+          ["OS-2", "Add artifact provenance manifest", "Map every paper number and figure to scripts, inputs, Docker image, and timestamp.", "Done", "P1", "Codex"],
+          ["OS-3", "Confirm license and data availability", "Ensure code license, generated data policy, and artifact redistribution policy are clear.", "Open", "P1", "Sumit"],
+          ["OS-4", "Smoke-test clean clone", "Fresh clone should run documented checks without hidden local state.", "Open", "P0", "Codex"],
+          ["OS-5", "Create release tag or archival snapshot", "After main merge, create a submission snapshot for reviewer reproducibility.", "Open", "P2", "Sumit/Codex"]
+        ]
+      },
+      {
+        name: "Springer Manuscript And Submission",
+        meta: "Final publication gate",
+        tasks: [
+          ["S1", "Select exact Springer venue", "Confirm conference/journal, template, page limit, anonymity, and artifact policy.", "Open", "P0", "Sumit"],
+          ["S2", "Integrate all accepted remediation text", "Bring corrected stats, figures, E5, limitations, and claims into the final manuscript.", "Open", "P0", "Codex"],
+          ["S3", "Align claims with evidence", "Every abstract, intro, result, and conclusion claim should map to a verified artifact; start from SPRINGER_EVIDENCE_PACKAGE.md and THRESHOLD_POLICY_NOTE.md.", "Open", "P0", "Milan/Codex"],
+          ["S4", "Format with Springer requirements", "LaTeX class, bibliography style, author info, declarations, and figure resolution checked.", "Open", "P1", "Codex"],
+          ["S5", "Final PDF visual review", "No overfull text, missing figures, stale captions, or unresolved TODO/FIXME markers.", "Open", "P0", "Milan/Codex"],
+          ["S6", "Submission package ready", "PDF, source, supplementary material, code link, cover letter, and declarations assembled.", "Open", "P1", "Sumit/Codex"]
+        ]
+      }
+    ];
+
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    const container = document.getElementById("sections");
+    const statusFilter = document.getElementById("statusFilter");
+    const priorityFilter = document.getElementById("priorityFilter");
+
+    function taskIsChecked(task) {
+      const id = task[0];
+      if (Object.prototype.hasOwnProperty.call(saved, id)) {
+        return saved[id] === true;
+      }
+      return task[3] === "Done";
+    }
+
+    function statusClass(status, checked) {
+      if (checked) return "done";
+      if (status === "Blocked") return "blocked";
+      if (status === "Review") return "review";
+      return "active";
+    }
+
+    function sectionProgress(tasks) {
+      const total = tasks.length;
+      const done = tasks.filter(taskIsChecked).length;
+      return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+    }
+
+    function render() {
+      container.innerHTML = "";
+      const showStatus = statusFilter.value;
+      const showPriority = priorityFilter.value;
+
+      sections.forEach(section => {
+        const visibleTasks = section.tasks.filter(task => {
+          const checked = taskIsChecked(task);
+          const statusOk = showStatus === "all" || (showStatus === "done" && checked) || (showStatus === "open" && !checked);
+          const priorityOk = showPriority === "all" || task[4] === showPriority;
+          return statusOk && priorityOk;
+        });
+
+        if (!visibleTasks.length) return;
+
+        const progress = sectionProgress(section.tasks);
+        const sectionEl = document.createElement("section");
+        sectionEl.className = "section";
+
+        const header = document.createElement("div");
+        header.className = "section-header";
+        header.innerHTML = `
+          <div>
+            <h2>${section.name}</h2>
+            <div class="section-meta">${section.meta}</div>
+          </div>
+          <span class="pill ${progress.pct === 100 ? "done" : "active"}">${progress.done}/${progress.total} done</span>
+        `;
+        sectionEl.appendChild(header);
+
+        visibleTasks.forEach(task => {
+          const [id, title, detail, status, priority, owner] = task;
+          const checked = taskIsChecked(task);
+          const row = document.createElement("div");
+          row.className = "task";
+          row.dataset.priority = priority;
+          row.innerHTML = `
+            <input type="checkbox" aria-label="${id} ${title}" ${checked ? "checked" : ""}>
+            <div>
+              <div class="task-title">${id}. ${title}</div>
+              <div class="task-detail">${detail}</div>
+            </div>
+            <span class="pill ${statusClass(status, checked)}">${checked ? "Done" : status}</span>
+            <span class="priority ${priority.toLowerCase()}">${priority}</span>
+            <span class="meta">Owner: ${owner}</span>
+          `;
+          row.querySelector("input").addEventListener("change", event => {
+            saved[id] = event.target.checked;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+            render();
+          });
+          sectionEl.appendChild(row);
+        });
+
+        container.appendChild(sectionEl);
+      });
+
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const allTasks = sections.flatMap(section => section.tasks);
+      const done = allTasks.filter(taskIsChecked).length;
+      const pct = Math.round((done / allTasks.length) * 100);
+      const openCritical = allTasks.filter(task => !taskIsChecked(task) && (task[4] === "P0" || task[4] === "P1")).length;
+
+      document.getElementById("overallPct").textContent = `${pct}%`;
+      document.getElementById("overallBar").style.width = `${pct}%`;
+      document.getElementById("criticalCount").textContent = openCritical;
+      document.getElementById("submissionState").textContent = openCritical === 0 ? "Ready" : "Evidence";
+      document.getElementById("nextGate").textContent = openCritical === 0 ? "Submit" : "B/S";
+    }
+
+    function exportSnapshot() {
+      const allTasks = sections.flatMap(section => section.tasks.map(task => ({
+        id: task[0],
+        title: task[1],
+        checked: taskIsChecked(task),
+        defaultStatus: task[3],
+        priority: task[4],
+        owner: task[5]
+      })));
+      const snapshot = {
+        exportedAt: new Date().toISOString(),
+        project: "market-survinsp-ally Springer readiness",
+        tasks: allTasks
+      };
+      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "springer-readiness-snapshot.json";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("exportBtn").addEventListener("click", exportSnapshot);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("Reset local checkbox overrides for this checklist?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        Object.keys(saved).forEach(key => delete saved[key]);
+        render();
+      }
+    });
+    statusFilter.addEventListener("change", render);
+    priorityFilter.addEventListener("change", render);
+
+    render();
+  </script>
+</body>
+</html>

@@ -45,6 +45,11 @@ Two complementary manuscripts written from the same research, framed for differe
 > repository as `docs/papers/*.tex` for transparency. Compiled PDFs
 > will be restored after Workstreams B-F land and Dr Milan signs off
 > on the revised manuscript.
+>
+> Public remediation evidence is available under
+> [`docs/remediation/`](docs/remediation/), including the final
+> pre-registered benign false-positive-rate cohort report and threshold
+> policy note.
 
 1. **Feature-Augmented Graph Neural Networks for Out-of-Distribution Detection of Collusive Market Manipulation: A Multi-Cohort Study** — machine-learning / graph-learning framing. **PDF withdrawn 2026-08-06; under revision.** LaTeX source: [`docs/papers/model_journey_paper.tex`](docs/papers/model_journey_paper.tex).
 2. **Trade Market Manipulation Detection with Graph Neural Networks: A Calibrated-Synthesis-to-Deployment Surveillance Pipeline** — RegTech / applied-AI framing. **PDF withdrawn 2026-08-06; under revision.** LaTeX source: [`docs/papers/model_journey_paper_v2.tex`](docs/papers/model_journey_paper_v2.tex).

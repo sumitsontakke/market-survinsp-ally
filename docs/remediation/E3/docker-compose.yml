@@ -1,0 +1,60 @@
+# Workstream E3 - benign-only FPR pilot
+#
+# Uses the existing trainer-gpu image because it already has torch and
+# torch_geometric. If the image is missing, build it once with:
+#   docker compose -f calibration_service/docker-compose.yml build trainer-gpu
+#
+# Usage from repo root:
+#   docker compose -f outputs/remediation/E3/docker-compose.yml run --rm fpr
+
+services:
+  preregister-final:
+    image: nse-calibration-trainer-gpu:latest
+    container_name: msa-remediation-e3-preregister
+    volumes:
+      - ../../..:/app
+    working_dir: /app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app:/app/src
+      - MSA_APP_ROOT=/app
+      - OUTPUTS_PATH=/app/outputs
+    command: python /app/outputs/remediation/E3/generate_final_benign_cohort.py
+
+  synth-final:
+    image: nse-calibration-trainer-gpu:latest
+    container_name: msa-remediation-e3-synth
+    volumes:
+      - ../../..:/app
+    working_dir: /app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app:/app/src
+      - MSA_APP_ROOT=/app
+      - OUTPUTS_PATH=/app/outputs
+    command: python /app/outputs/remediation/E3/synthesize_final_benign_cohort.py
+
+  fpr:
+    image: nse-calibration-trainer-gpu:latest
+    container_name: msa-remediation-e3
+    volumes:
+      - ../../..:/app
+    working_dir: /app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app:/app/src
+      - MSA_APP_ROOT=/app
+      - OUTPUTS_PATH=/app/outputs
+      - MSA_E3_BENIGN_DIR=/app/outputs/e3_benign_final
+      - MSA_E3_BENIGN_LIMIT=0
+      - MSA_E3_GRAPH_WORKERS=4
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    command: python /app/outputs/remediation/E3/compute_benign_fpr.py
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
