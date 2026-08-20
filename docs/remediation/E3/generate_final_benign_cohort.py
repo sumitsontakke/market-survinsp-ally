@@ -134,7 +134,7 @@ def main() -> int:
             "phase_g_ood": "OOD seeds use base_seed + 1e9 + random offset",
         },
         "intended_use": (
-            "Final benign-only FPR denominator for Springer/MLJ audit remediation."
+            "Final benign-only FPR denominator for IDA submission audit remediation."
         ),
     }
     (args.out_root / "PREREGISTRATION.json").write_text(

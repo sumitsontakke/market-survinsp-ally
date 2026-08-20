@@ -5,17 +5,22 @@ the internal pre-submission audit remediation.
 
 Start here:
 
-- `SPRINGER_EVIDENCE_PACKAGE.md` - submission-facing summary of audit
-  risks, completed remediation work, and remaining claim boundaries.
+- `IDA_EVIDENCE_PACKAGE.md` - current submission-facing summary for
+  Intelligent Data Analysis (SAGE / IOS Press), including completed
+  remediation work and remaining claim boundaries.
 - `THRESHOLD_POLICY_NOTE.md` - threshold-policy language for benign
   false-positive-rate claims.
 - `ARTIFACT_PROVENANCE.md` - map from claims to evidence artifacts.
-- `SPRINGER_READINESS_CHECKLIST.html` - local progress tracker snapshot.
+- `../../submissions/ida_2026/` - current IDA submission package:
+  anonymous manuscript, title page, cover letter draft, declarations,
+  supplementary evidence, and PASS/WARNING/BLOCKER reports.
+- `SPRINGER_EVIDENCE_PACKAGE.md`, `SPRINGER_READINESS_CHECKLIST.html`,
+  `SPRINGER_JOURNAL_FINDER_INPUT.md`, and
+  `SPRINGER_VENUE_SHORTLIST.md` - historical artifacts from the earlier
+  Springer/MLJ targeting phase; retained for audit traceability, not as
+  the active venue plan.
 - `EXECUTION_PLAN.md` and `NEXT_DOCKER_EXPERIMENTS.md` - remediation
   execution history and remaining experiment handoff.
-- `SPRINGER_JOURNAL_FINDER_INPUT.md` - ready-to-paste title, abstract,
-  keywords, and institution inputs for Springer Nature's finder.
-- `SPRINGER_VENUE_SHORTLIST.md` - current journal-fit and funding notes.
 
 Key evidence folders:
 
@@ -26,6 +31,6 @@ Key evidence folders:
 - `E4/` - figure-generation report.
 - `E5/` - failure-analysis manuscript draft.
 
-The LaTeX manuscripts are still under revision. Public PDFs should only
-be restored after the remaining manuscript-integration and reviewer
-sign-off gates are closed.
+The active venue is IDA. The IDA package is assembled but not yet
+submission-ready while declaration, ORCID, repository-handling, and
+reference-verification gates remain open.

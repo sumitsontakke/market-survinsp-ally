@@ -2,7 +2,7 @@
 
 Generated: 2026-08-10
 
-Purpose: define the defensible threshold language for the Springer
+Purpose: define the defensible threshold language for the IDA/SAGE
 manuscript after the final E3 benign-only FPR cohort.
 
 ## Decision Summary

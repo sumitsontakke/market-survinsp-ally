@@ -43,16 +43,18 @@ Two complementary manuscripts written from the same research, framed for differe
 > **Both preprints have been temporarily withdrawn** pending revision
 > following an internal pre-submission audit (see [`docs/AUDIT.md`](docs/AUDIT.md) and [`docs/REMEDIATION_PLAN.md`](docs/REMEDIATION_PLAN.md)). The LaTeX sources remain in this
 > repository as `docs/papers/*.tex` for transparency. Compiled PDFs
-> will be restored after Workstreams B-F land and Dr Milan signs off
-> on the revised manuscript.
+> will be restored after the remaining IDA/SAGE submission gates close.
 >
 > Public remediation evidence is available under
-> [`docs/remediation/`](docs/remediation/), including the final
-> pre-registered benign false-positive-rate cohort report and threshold
-> policy note.
+> [`docs/remediation/`](docs/remediation/), with the current IDA-facing
+> starting point at
+> [`docs/remediation/IDA_EVIDENCE_PACKAGE.md`](docs/remediation/IDA_EVIDENCE_PACKAGE.md).
+> The draft IDA submission package lives under
+> [`submissions/ida_2026/`](submissions/ida_2026/) and is intentionally
+> marked with PASS/WARNING/BLOCKER reports rather than as submission-ready.
 
 1. **Feature-Augmented Graph Neural Networks for Out-of-Distribution Detection of Collusive Market Manipulation: A Multi-Cohort Study** — machine-learning / graph-learning framing. **PDF withdrawn 2026-08-06; under revision.** LaTeX source: [`docs/papers/model_journey_paper.tex`](docs/papers/model_journey_paper.tex).
-2. **Trade Market Manipulation Detection with Graph Neural Networks: A Calibrated-Synthesis-to-Deployment Surveillance Pipeline** — RegTech / applied-AI framing. **PDF withdrawn 2026-08-06; under revision.** LaTeX source: [`docs/papers/model_journey_paper_v2.tex`](docs/papers/model_journey_paper_v2.tex).
+2. **Trade Market Manipulation Detection with Graph Neural Networks: A Calibrated-Synthesis-to-Deployment Surveillance Pipeline** — RegTech / applied-AI framing. **Currently being prepared for Intelligent Data Analysis (SAGE / IOS Press).** Working LaTeX source: [`docs/papers/model_journey_paper_v2.tex`](docs/papers/model_journey_paper_v2.tex). IDA package draft: [`submissions/ida_2026/`](submissions/ida_2026/).
 
 Both are MTech dissertation-based work at PES University under Dr Milan Joshi's guidance. Neither has appeared in a peer-reviewed venue yet; both PDFs are working preprints and may evolve during review.
 

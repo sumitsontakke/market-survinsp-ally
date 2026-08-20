@@ -1,7 +1,7 @@
 """Benign-only FPR pilot for Phase-G GraphSAGE variants.
 
 This scores the existing no-manipulation UI runs. It is intentionally
-labelled as a pilot because the final MLJ gate still wants a generated,
+labelled as a pilot because the final submission gate still wants a generated,
 pre-registered 50-run benign Phase-G cohort.
 """
 from __future__ import annotations
@@ -521,7 +521,7 @@ def write_report(payload: dict) -> None:
         (
             "- Keep PREREGISTRATION.json, SYNTHESIS_STATUS.json, and this report together."
             if is_final
-            else "- Do not use as the final Springer FPR number unless Milan accepts"
+            else "- Do not use as the final submission FPR number unless the authors accept the pilot denominator"
         ),
         (
             "- Remaining reviewer judgement: whether thresholds should be locked, OOD-P95, or OOD-P99."

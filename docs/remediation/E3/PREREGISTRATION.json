@@ -69,5 +69,5 @@
     "phase_g_training": "training seeds use base_seed * 1000 + day/run ranges",
     "phase_g_ood": "OOD seeds use base_seed + 1e9 + random offset"
   },
-  "intended_use": "Final benign-only FPR denominator for Springer/MLJ audit remediation."
+  "intended_use": "Final benign-only FPR denominator for IDA submission audit remediation."
 }

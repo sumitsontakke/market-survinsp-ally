@@ -1,3 +1,21 @@
+% Post-audit integration status (2026-08-11)
+% ----------------------------------------------------------------------
+% Integrated in this revision:
+%   - E3 final pre-registered 50-run benign FPR cohort and threshold
+%     policy text.
+%   - Evidence-backed low-intensity clique failure analysis replacing
+%     the old unsupported ring case study.
+%   - Conservative family-disjoint v4 language: existing no-family
+%     checkpoints are diagnostic, not final proof of architectural
+%     message-passing failure.
+%
+% Remaining before IDA submission-ready:
+%   - Dr Milan Joshi sign-off on failure-analysis and claim framing.
+%   - Matched v4 family-disjoint rerun or explicit limitation.
+%   - External GAT/GIN baseline boundary.
+%   - IDA/SAGE declarations, reference verification, and final PDF review.
+% ----------------------------------------------------------------------
+
 \documentclass[10pt,twocolumn,letterpaper]{article}
 
 \usepackage[letterpaper,margin=0.85in]{geometry}
@@ -51,15 +69,17 @@ leave-one-family-out regimes. The augmented network lifts within-OOD
 edge AUC from \(0.638\) to \(0.984\); the bolt-on classifier reaches
 pooled trader AUC \(0.968\); the augmented network retains AUC
 \(0.842\) across a different simulator while the baseline collapses to
-chance. We discuss the practical implication: per-generator threshold
-calibration, an investigator dashboard, and an interpretable feature
-representation are at least as important as model complexity.
+chance. A final pre-registered 50-run benign cohort measures
+false-positive behaviour directly and shows that deployment claims
+depend on the chosen threshold policy. We discuss the practical
+implication: operating-point calibration, an investigator dashboard,
+and an interpretable feature representation are at least as important
+as model complexity.
 \end{abstract}
 
 \vspace{0.5em}\noindent\textbf{Keywords:}
 Market surveillance, collusive trading detection, graph neural networks,
-calibrated synthesis, agent-based simulation, investigation dashboard,
-deployment, operating-point selection.
+calibrated synthesis, RegTech, threshold calibration.
 
 \section{Introduction}
 \label{sec:intro}
@@ -93,7 +113,7 @@ investigator team needs. A Streamlit dashboard surfaces the flagged
 traders, the price/volume context of the manipulated ticker, the
 counterparty network, and a per-trader language-model justification.
 
-We claim three contributions. First, we describe the pipeline as a
+We claim four contributions. First, we describe the pipeline as a
 whole, including the data interfaces and the small set of design
 decisions that connect each layer. Second, we report empirical results
 across three increasingly demanding cohorts, framed as system tests:
@@ -102,7 +122,11 @@ simulator entirely), and a leave-one-family-out variant in which one
 manipulation taxonomy is held out from training. Third, we describe the
 operating-point and threshold-calibration logic that we believe is the
 correct deployment hygiene for a model whose ranking is stable across
-generators but whose absolute score distribution is not.
+generators but whose absolute score distribution is not. Fourth, we
+release an audit-remediation evidence package, including a
+pre-registered benign-only false-positive-rate cohort, statistical
+confidence reports, and a threshold-policy note that separates ranking
+performance from deployment operating points.
 
 The paper proceeds as follows. Section~\ref{sec:related} situates the
 work against existing market-surveillance and graph-fraud literature.
@@ -491,6 +515,27 @@ High-recall & 0.18 & 0.850 & 0.803 \\
 \end{tabular}
 \end{table}
 
+\subsection{Benign-Only False-Positive Evaluation}
+\label{sec:benign-fpr-method}
+
+False-positive rate cannot be inferred from the manipulation prevalence
+in a labelled manipulation cohort. Prevalence is a precision baseline;
+false-positive rate must be measured on benign examples. We therefore
+evaluate benign false positives on a separate pre-registered Phase-G
+cohort containing 50 benign-only runs and 75,000 benign traders per
+model variant. The cohort uses the same session length, trader count,
+and benign profile envelope as the Phase-G OOD runs, but contains no
+manipulation scenarios. Its preregistration, synthesis status, scoring
+manifest, and threshold report are released under
+\texttt{docs/remediation/E3/}.
+
+We report threshold policy as part of the operating point. The same
+ranked scores can produce very different benign alert rates depending
+on whether the threshold is the locked cross-validation threshold, an
+OOD precision-calibrated threshold, or a fixed score threshold. The
+benign results should therefore be read as detector-plus-threshold
+operating points rather than as threshold-free model properties.
+
 \section{Investigation Dashboard}
 \label{sec:dashboard}
 
@@ -576,7 +621,8 @@ for an investigator who needs to triage many flags quickly.
 \section{Empirical Validation}
 \label{sec:results}
 
-We validate the pipeline against three increasingly demanding cohorts.
+We validate the pipeline against three increasingly demanding
+manipulation cohorts and one benign-only operating-point cohort.
 
 \subsection{Within-Generator OOD}
 Table~\ref{tab:ood} summarises the primary result. The baseline
@@ -607,6 +653,45 @@ Recall @ 95\% purity & --- & \textbf{0.74} & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{Benign-Only False-Positive Rate}
+\label{sec:benign-fpr-results}
+
+Table~\ref{tab:benign-fpr} reports the final benign-only
+false-positive-rate measurement. The denominator is the pre-registered
+50-run benign Phase-G cohort described in
+\S\ref{sec:benign-fpr-method}. The result is intentionally reported by
+threshold policy. The original locked v1 threshold of \(0.30\) is not
+deployment-safe on benign traffic, producing false positives for
+\(93.84\%\) of benign traders. The same v1 score distribution is
+benign-safe in this cohort under OOD precision-calibrated thresholds
+and under a fixed \(0.50\) threshold, with zero false positives in
+75,000 benign traders. For v4, the locked \(0.60\) threshold produces
+a low benign FPR of \(0.00243\), whereas the fixed \(0.50\) threshold
+is too noisy for operational use. No valid v4 OOD P95/P99
+trader-level threshold was obtained under the corrected calibration
+grid; we therefore restrict v4 deployment claims to the explicitly
+reported locked-threshold operating point.
+
+\begin{table*}[t]
+\caption{Benign-only false-positive rates on the final pre-registered
+Phase-G cohort. CI denotes Wilson 95\% confidence interval.}
+\label{tab:benign-fpr}
+\centering
+\footnotesize
+\begin{tabular}{llccc}
+\toprule
+Variant & Threshold policy & Threshold & FPR & CI \\
+\midrule
+v1 & locked CV & 0.30 & 0.938413 & [0.93667, 0.940111] \\
+v1 & OOD P95 precision & 0.41 & 0.000000 & [0, 0.000051] \\
+v1 & OOD P99 precision & 0.42 & 0.000000 & [0, 0.000051] \\
+v1 & fixed & 0.50 & 0.000000 & [0, 0.000051] \\
+v4 & locked CV & 0.60 & 0.002427 & [0.002099, 0.002805] \\
+v4 & fixed & 0.50 & 0.091880 & [0.089834, 0.093968] \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \subsection{Cross-Generator (ABIDES)}
 We re-run inference for the baseline and the augmented network on the
@@ -652,13 +737,14 @@ runs removed from the cohort and the per-day validation pool.
 Table~\ref{tab:family} reports both.
 
 \begin{table}[t]
-\caption{Leave-one-family-out AUC.}
+\caption{Historical leave-one-family-out AUC. The v4 rows are retained
+as diagnostic artifacts pending a matched v4 rerun.}
 \label{tab:family}
 \centering
 \footnotesize
 \begin{tabular}{lcc}
 \toprule
-Held-out family & Tier-2 GBM AUC & v4 retrained AUC \\
+Held-out family & Tier-2 GBM AUC & v4 diagnostic AUC \\
 \midrule
 Ring & \textbf{0.994} & 0.480 \\
 Clique & 0.975 & 0.533 \\
@@ -668,17 +754,18 @@ Mixed & 0.906 & 0.374 \\
 \end{table}
 
 The bolt-on classifier holds AUC \(0.91\)--\(0.99\) on the held-out
-family. The augmented network collapses to chance or below. We discuss
-this contrast in detail in \S\ref{sec:deploy}; the short version is
-that the bolt-on stack consumes trader-marginal features, while the
-augmented network's message-passing layers learn family-specific
-neighbourhood signatures that do not transfer. A methodological caveat
-applies to the v4 result: excluding a family from training shrinks the
-per-day cohort by a third, which in turn shrinks the validation pool to
-three graphs and forces an aggressive early-stop trajectory. A longer
-training schedule with a larger validation pool would likely recover
-some of the lost AUC, and this remains the most important follow-up
-experiment.
+family. The existing v4 no-family checkpoints, however, should be
+treated as diagnostic rather than definitive architectural evidence.
+A post-audit checkpoint analysis found a flag-most operating signature:
+predicted-positive rates exceeded \(0.81\) in all three folds and edge
+precision was close to edge prevalence. In parallel, matched
+trader-level tabular controls and an MLP over the same engineered
+features transferred strongly across held-out families. The current
+evidence therefore supports a conservative interpretation: the old v4
+leave-one-family-out rows expose an unsafe operating point and possible
+training-protocol fragility, but a matched v4 rerun is still required
+before claiming a structural message-passing failure. We discuss the
+deployment consequence in \S\ref{sec:deploy}.
 
 
 \subsection{Feature Ablation Inside the Bolt-On}
@@ -714,27 +801,59 @@ baseline v1 score & $+0.000$ & 0.530 \\
 \end{tabular}
 \end{table}
 
-\subsection{Case Study: One Ring Run From OOD}
-\label{sec:case}
-We pick a representative ring run from the primary OOD cohort and
-trace the pipeline's behaviour. The run contains \(\sim\!200\)
-traders, six of whom are members of a ring rotating positions among
-themselves over a single \(\sim\!45\)-minute window. The six
-manipulator traders share three salient properties: burst
-concentration \(\phi_1 > 0.85\) (all six, versus a benign median of
-\(0.16\)); low counterparty HHI \(\phi_3 < 0.2\), reflecting the
-ring's intentionally diversified counterparty list; and high
-co-active count \(\phi_6\) because the six rotate trades among
-themselves and against each other simultaneously. The dashboard
-surfaces all six on the flagged-trader scatter at any threshold above
-\(0.55\); the counterparty network displays a closed cycle of six red
-focal nodes connected by thick edges; the per-trader LLM cards each
-contain the phrase ``ring signature'' or ``cycle structure''. The
-investigator's verification is then a question of (i) noting the
-cycle in the counterparty network, (ii) confirming the burst-window
-shading on the price chart aligns with the LLM card, and (iii)
-clicking through to the underlying trades. End-to-end, this is the
-workflow the pipeline was designed for.
+\subsection{Failure Modes of Feature Augmentation}
+\label{sec:failure-modes}
+
+The pooled within-generator OOD results report v4 as the stronger
+detector on average. Aggregate statistics, however, hide a systematic
+failure subset. Across the 50 OOD runs, v4 achieves higher per-run
+recall than v1 on 45 runs and lower recall on 5. Every one of the 5
+runs where v4 loses to v1 belongs to the \emph{clique} family. On
+those five runs v4's recall lies between \(0.031\) and \(0.170\); the
+corresponding v1 recalls range from \(0.242\) to \(0.388\)
+(Table~\ref{tab:v4-clique-failures}).
+
+\begin{table}[t]
+\centering
+\caption{Clique runs on which v4 underperforms v1. All five are
+low-intensity clique configurations; four of the five also use high
+concealment.}
+\label{tab:v4-clique-failures}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Run & concealment & v1 recall & v4 recall \\
+\midrule
+OOD011 & high & 0.337 & 0.031 \\
+OOD030 & medium & 0.388 & 0.093 \\
+OOD012 & high & 0.261 & 0.100 \\
+OOD018 & high & 0.297 & 0.124 \\
+OOD032 & high & 0.242 & 0.170 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The configuration audit makes the failure mode more specific than the
+pooled metrics alone. There are exactly five low-intensity clique runs
+in the 18-run clique subset, and all five are among the v4 failures.
+Conversely, none of the 13 medium- or high-intensity clique runs is a
+v4 loss. The failing cliques are not smaller than the successful
+cliques: the mean participant count is \(20.6\) on the five failures
+and \(20.7\) on the remaining clique runs. They are also not shorter:
+the mean manipulation duration is \(77.2\) minutes on the failures and
+\(73.5\) minutes on the remaining clique runs. The clearer artifact
+distinction is activity intensity: manipulator mean order count is
+\(37.3\) on the five failed clique runs versus \(66.8\) on the
+remaining clique runs.
+
+We do not claim this observation establishes a causal mechanism. A
+targeted ablation would be needed to separate intensity, concealment,
+feature scaling, and operating-threshold effects. The current artifacts
+support a narrower model-selection lesson: the average gain from
+feature augmentation is real, but it is not uniform over the
+manipulation design space. Reporting only pooled recall would miss the
+low-intensity clique subset on which the replacement model silently
+underperforms.
 
 \subsection{Per-Run Variance on the ABIDES Cohort}
 \label{sec:abides-var}
@@ -753,45 +872,45 @@ cohort-mean numbers.
 \section{Deployment Considerations}
 \label{sec:deploy}
 
-The empirical results imply a clear deployment narrative.
-\emph{Ranking} generalises across distributions: the augmented network
-holds AUC \(0.842\) on ABIDES versus the baseline's chance, and the
-bolt-on stack holds AUC \(0.91\)--\(0.99\) leave-one-family-out.
-\emph{Operating points} do not generalise: purity collapses in the
-cross-generator regime, and the locked threshold tuned on one cohort
-flags too many benigns on a structurally different one. The right
-production hygiene is therefore per-generator (or per-deployment)
-threshold calibration, not per-generator retraining.
+The empirical results imply a deployment narrative with two separable
+parts. \emph{Ranking} can transfer across distributions: the augmented
+network holds AUC \(0.842\) on ABIDES versus the baseline's chance, and
+the bolt-on controls transfer across held-out families. \emph{Operating
+points} require explicit calibration: purity changes under
+cross-generator shift, and Table~\ref{tab:benign-fpr} shows that the
+same detector can be benign-safe or unusable depending on its threshold.
+The right production hygiene is therefore per-deployment threshold
+calibration plus direct benign stress testing, not a single universal
+threshold.
+
+The final benign cohort makes this concrete. The original v1 locked
+threshold of \(0.30\) should not be used for deployment because it
+flags most benign traders in the pre-registered benign cohort. Higher
+v1 thresholds are benign-safe in that cohort, but their recall trade-off
+must be reported beside the FPR. For v4, the locked \(0.60\) threshold
+has low benign FPR, but deployment claims are limited to that explicit
+operating point because OOD P95/P99 trader-level thresholds were not
+available under the corrected calibration grid.
 
 The pipeline supports this directly. Threshold calibration is the
 cheapest layer to re-run---no model retraining, no graph rebuild, just
-a threshold sweep over pre-computed per-trader scores. We argue that
-this should be part of any production rollout plan: deploy the
-detector with a default threshold drawn from the training cohort, hold
-out a small calibration cohort from the operational distribution, and
-sweep the threshold on the calibration cohort to find the operating
-point that matches the surveillance team's purity floor.
+a threshold sweep over pre-computed per-trader scores. A production
+rollout should therefore hold out a labelled calibration cohort from
+the operational distribution, measure benign-only FPR directly, and
+record the selected threshold as auditable configuration.
 
-The architectural contrast between the bolt-on and the end-to-end
-detector also has a practical consequence. For deployments where the
-operational distribution is expected to drift across structural axes
-(different exchanges, different ticker classes, different
-manipulation taxonomies than were anticipated at training), the
-bolt-on stack is the more robust choice. For deployments where the
-operational distribution is well-characterised at training and the
-goal is to maximise within-distribution recall at high purity, the
-augmented network wins comfortably. The pipeline supports both, and
-the choice is a deployment decision rather than a methodological one.
-
-
-\section{Discussion: Why Bolt-On Beats End-to-End on Family Shift}
+\section{Discussion: Model Choice Under Shift}
 \label{sec:disc}
 
-The most provocative empirical result of this work is the
-leave-one-family-out contrast: the bolt-on classifier retains AUC
-\(0.91\)--\(0.99\) on a held-out family, while the augmented network
-collapses to chance. We argue this contrast is informative for system
-design and is not just a methodological accident.
+The most useful empirical result of this work is not that one detector
+dominates all regimes. It is that the ranking layer, feature layer, and
+threshold layer fail in different ways. The bolt-on controls show that
+the engineered trader-level features contain transferable signal across
+held-out families. The augmented network gives the strongest
+within-generator and cross-generator AUC, but the old family-disjoint
+v4 checkpoints are not clean proof of structural transfer failure
+because they show a flag-most operating signature under post-audit
+diagnostics.
 
 \paragraph{Trader-marginal vs.\ relational scoring.} The bolt-on
 classifier consumes a seven-dimensional per-trader vector and decides
@@ -806,40 +925,31 @@ across families.
 \paragraph{Family-specific neighbourhood priors.} The augmented network,
 in contrast, performs two layers of message passing before emitting an
 edge probability. The message-passing step pools each node's neighbour
-feature vectors, which means the network can---and empirically does---learn
-that ``a node whose neighbourhood resembles a ring''
-or ``a node whose neighbourhood resembles a clique'' is suspicious.
-These neighbourhood signatures are family-specific by construction. When
-a family is held out from training, the network's structural prior for
-that family is absent, and the trader-marginal signal it does see (via
-the same six engineered features) is over-ridden by the inductive bias
-of the message-passing layers.
+feature vectors, which means the network may learn family-specific
+neighbourhood signatures in addition to trader-marginal signals. The
+current artifacts do not prove that this is the cause of the old v4
+family-disjoint result; they identify it as a plausible architectural
+risk that should be tested by a matched v4 rerun.
 
 \paragraph{Implication for system design.} For deployments where the
-operational distribution is expected to drift across structural axes
-(a new exchange whose manipulators differ taxonomically from the
-training distribution; a regulator-imposed microstructure change that
-shifts neighbourhood patterns), the bolt-on stack is the more robust
-choice. For deployments where the operational distribution is
-well-characterised at training and the goal is to maximise
-within-distribution recall at high purity, the augmented network wins
-comfortably. The pipeline supports both, and we view the architectural
-choice as a deployment-time decision rather than a model-evaluation
-decision.
+operational distribution is expected to drift across structural axes,
+the bolt-on stack is attractive because it is interpretable and stable
+under matched controls. For deployments where the operational
+distribution is well-characterised and the goal is to maximise
+within-generator recall, the augmented network remains the strongest
+ranking model. The pipeline supports both, and the detector choice
+should be documented as a deployment-time configuration decision rather
+than hidden inside one aggregate leaderboard.
 
 \paragraph{When the contrast might not hold.} Two caveats are
 important. First, the v4 family-disjoint result was obtained under the
 five-day training schedule that was tuned for the full cohort, and the
-schedule's interaction with a reduced cohort is partially responsible
-for the v4 collapse. With a longer training schedule and a larger
-validation pool (e.g.\ \(20\%\) of per-day runs rather than \(10\%\),
-which the reduced cohort already constrains to about three graphs), we
-expect v4's family-disjoint performance to recover at least partially.
-This is a clear follow-up experiment. Second, the message-passing
-inductive bias that hurts the v4 family-disjoint result is the
-\emph{same} bias that lifts v4 to AUC \(0.984\) within-distribution and
-\(0.842\) on the cross-generator cohort; the two are properties of the
-same architecture, not separable knobs.
+schedule's interaction with a reduced cohort may be responsible for
+part of the observed degeneracy. A matched v4 rerun with looser
+early-stopping and a larger validation pool is the clean follow-up
+experiment. Second, the message-passing inductive bias that may hurt
+family-disjoint transfer is also part of what lifts v4 to AUC \(0.984\)
+within-distribution and \(0.842\) on the cross-generator cohort.
 
 \paragraph{Operational workflow.} A pragmatic deployment that wants
 both robustness and within-distribution lift would run the bolt-on
@@ -864,23 +974,26 @@ data with regulator-confirmed manipulation cases, would be the
 strongest possible validation; the absence of such a labelled cohort is
 a recurring limitation in the literature, and we do not solve it here.
 
-Three further limitations apply. First, the family-disjoint v4
+Four further limitations apply. First, the family-disjoint v4
 retrainings used the training schedule tuned for the full cohort, and
-the schedule's interaction with a reduced training set and reduced
-validation pool is responsible for at least some of the observed
-collapse. A separate study with a longer schedule and larger
-validation pool is indicated. Second, the LLM justification card is
-not formally validated for factual consistency with the underlying
-feature values; we constrain the prompt to the supplied feature
-context, but a separate evaluation of the justification card's
-faithfulness is needed. Third, the operating-point selection
-methodology assumes the investigator team has a single purity floor,
-which may be an oversimplification of the per-flag triage workflow.
+post-audit diagnostics show an unsafe flag-most operating signature in
+the existing no-family checkpoints. A matched v4 rerun with looser
+early stopping and a larger validation pool is required before turning
+that diagnostic into a final architectural claim. Second, the external
+baseline set remains incomplete: GAT and GIN are natural graph-learning
+comparators and should be added before making strong claims about
+architecture choice. Third, the LLM justification card is not formally
+validated for factual consistency with the underlying feature values;
+we constrain the prompt to the supplied feature context, but a separate
+evaluation of the justification card's faithfulness is needed. Fourth,
+the operating-point selection methodology assumes the investigator team
+has a single purity floor, which may be an oversimplification of the
+per-flag triage workflow.
 
 
 \section{Threats to Validity}
 \label{sec:threats}
-Four threats to the generalisability of the empirical results deserve
+Five threats to the generalisability of the empirical results deserve
 explicit listing. First, the locked decision threshold used in the
 within-generator and ABIDES tables is tuned in-sample on the
 evaluation cohort, which inflates absolute purity numbers in both
@@ -892,13 +1005,16 @@ the engineered features were not designed for. Third, the
 family-disjoint v4 retraining used the training schedule tuned for the
 full five-day cohort, and the schedule's interaction with a reduced
 cohort and reduced validation pool is responsible for at least some of
-the observed v4 collapse. A retraining with looser early-stopping and a
-larger validation pool would be a more definitive test of the
-architectural contrast. Fourth, the LLM justification card has been
+the observed v4 degeneracy. A retraining with looser early-stopping and
+a larger validation pool would be a more definitive test of the
+architectural contrast. Fourth, false-positive rate is cohort- and
+threshold-specific: the benign Phase-G FPR results should not be read
+as a universal production FPR guarantee for every market, exchange, or
+surveillance horizon. Fifth, the LLM justification card has been
 constrained by prompt structure rather than validated for factual
 consistency with the underlying feature values; an independent
-faithfulness evaluation is required before the card is treated as
-audit evidence.
+faithfulness evaluation is required before the card is treated as audit
+evidence.
 
 \section{Reproducibility}
 \label{sec:repro}
@@ -911,6 +1027,12 @@ launches the trainer container against the workstation GPU. The bolt-on
 classifier runs on CPU outside Docker as a standalone Python script and
 completes in under a minute. The dashboard is one Streamlit process
 pointed at the same \texttt{outputs/} directory.
+
+The public repository includes an audit-remediation evidence package
+under \texttt{docs/remediation/}. That package contains the E3
+preregistration, benign-cohort synthesis status, FPR report, threshold
+policy note, statistical rigor reports, family-disjoint diagnostics, and
+artifact-provenance map used for this revision.
 
 \section{Conclusion}
 \label{sec:concl}
@@ -926,25 +1048,28 @@ justification card. The pipeline lifts the detector's within-generator
 out-of-distribution edge AUC from \(0.638\) to \(0.984\), achieves
 pooled trader AUC \(0.968\) in the bolt-on configuration, and retains
 edge AUC \(0.842\) on a cross-generator cohort drawn from a different
-simulator. A leave-one-family-out evaluation reveals an unexpected
-architectural contrast: the bolt-on stack maintains AUC
-\(0.91\)--\(0.99\) on the held-out family while the augmented network
-collapses to chance, suggesting that for deployments where structural
-distribution shift is expected, the simpler classifier is a more
-robust choice. The pipeline supports per-generator threshold
-calibration as the recommended deployment hygiene for the
-cross-distribution operating-point issue. We argue the pipeline is the
+simulator. Matched tabular and MLP controls show that the engineered
+features contain transferable signal across held-out manipulation
+families, while post-audit diagnostics caution against treating the old
+v4 no-family checkpoints as definitive proof of architectural failure.
+A final pre-registered benign cohort measures false positives directly:
+v1 is unsafe at its locked \(0.30\) threshold but benign-safe in this
+cohort at calibrated higher thresholds, while v4 has low benign FPR at
+its locked \(0.60\) threshold. The pipeline therefore supports
+per-deployment threshold calibration and benign stress testing as
+first-class deployment hygiene. We argue the pipeline is the
 contribution: each layer was motivated by a specific surveillance
 requirement, and the interfaces between layers are simple enough that
 individual components can be swapped without disturbing the rest.
 
 \begin{thebibliography}{99}
 
-% Post-audit bibliography (v2, 2026-08-06). Ten entries; all high-confidence
-% real and independently DOI-verifiable. Ten problematic entries removed
-% during Workstream A of the pre-submission audit remediation:
+% Post-audit bibliography (v2, 2026-08-06). Core scholarly entries are
+% high-confidence real references; software references are listed
+% separately below. Ten problematic entries were removed during
+% Workstream A of the pre-submission audit remediation:
 %   khanna2021review  — journal "Journal of Financial Surveillance" not
-%                        verifiable in any Springer/ACM/IEEE index
+%                        verifiable in major scholarly indexes
 %   sun2022fraudgnn   — key/content correspondence unverifiable
 %   cong2020amlsim    — attribution wrong (AMLSim is Suzumura & Kanezashi)
 %   nguyen2023iclr    — cited ICLR workshop "ML for Finance" does not exist

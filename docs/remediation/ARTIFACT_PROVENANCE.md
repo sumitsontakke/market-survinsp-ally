@@ -47,6 +47,6 @@ docker compose -f outputs/remediation/E3/docker-compose.yml run --rm fpr
 |---|---:|---|
 | Matched v4 family-disjoint rerun provenance | Open | Codex |
 | External GAT/GIN baseline provenance | Open | Codex |
-| Exact Springer venue/template constraints | Open | Sumit |
+| Exact IDA/SAGE upload/template constraints | Partially complete | Codex/Sumit |
 | License and generated-data redistribution policy | Open | Sumit |
 | Final PDF build log and visual review | Open | Milan/Codex |
