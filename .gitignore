@@ -96,6 +96,9 @@ docs/papers/*.synctex.gz
 docs/papers/*.bbl
 docs/papers/*.blg
 docs/papers/*.pdf
+submissions/**/*.aux
+submissions/**/*.log
+submissions/**/*.out
 tmp/
 tmp/pdf_render/
 uv.lock
