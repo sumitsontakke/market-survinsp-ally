@@ -1,0 +1,162 @@
+{
+  "schema_version": "1",
+  "workstream": "B1",
+  "status": "existing checkpoint diagnostic complete; matched v4 rerun remains open",
+  "diagnostics": [
+    {
+      "artifact": "v4_no_clique",
+      "holdout_family": "clique",
+      "checkpoint": "phase_g_state_v4_no_clique/day_004_checkpoint.pt",
+      "device": "cuda",
+      "threshold": 0.5,
+      "edge_score_stats": {
+        "min": 0.019758,
+        "q01": 0.124254,
+        "q05": 0.389717,
+        "median": 0.512064,
+        "q95": 0.53057,
+        "q99": 0.533941,
+        "max": 0.636344,
+        "mean": 0.495861,
+        "std": 0.067807
+      },
+      "edge_metrics_at_threshold": {
+        "tp": 23698,
+        "fp": 636756,
+        "tn": 147132,
+        "fn": 3606,
+        "predicted_positive_rate": 0.814177,
+        "prevalence": 0.033659,
+        "precision": 0.035881,
+        "recall": 0.867931
+      },
+      "trader_metrics_full_ood_at_threshold": {
+        "tp": 1013,
+        "fp": 67219,
+        "tn": 6768,
+        "fn": 0,
+        "predicted_positive_rate": 0.90976,
+        "prevalence": 0.013507,
+        "precision": 0.014846,
+        "recall": 1.0
+      },
+      "trader_metrics_heldout_family_at_threshold": {
+        "tp": 372,
+        "fp": 23938,
+        "tn": 2690,
+        "fn": 0,
+        "predicted_positive_rate": 0.90037,
+        "prevalence": 0.013778,
+        "precision": 0.015302,
+        "recall": 1.0
+      },
+      "saturation_signature": true
+    },
+    {
+      "artifact": "v4_no_ring",
+      "holdout_family": "ring",
+      "checkpoint": "phase_g_state_v4_no_ring/day_004_checkpoint.pt",
+      "device": "cuda",
+      "threshold": 0.4,
+      "edge_score_stats": {
+        "min": 0.003861,
+        "q01": 0.052285,
+        "q05": 0.306605,
+        "median": 0.46223,
+        "q95": 0.500765,
+        "q99": 0.522465,
+        "max": 0.746606,
+        "mean": 0.439777,
+        "std": 0.079287
+      },
+      "edge_metrics_at_threshold": {
+        "tp": 23880,
+        "fp": 662294,
+        "tn": 121594,
+        "fn": 3424,
+        "predicted_positive_rate": 0.845884,
+        "prevalence": 0.033659,
+        "precision": 0.034802,
+        "recall": 0.874597
+      },
+      "trader_metrics_full_ood_at_threshold": {
+        "tp": 1013,
+        "fp": 70886,
+        "tn": 3101,
+        "fn": 0,
+        "predicted_positive_rate": 0.958653,
+        "prevalence": 0.013507,
+        "precision": 0.014089,
+        "recall": 1.0
+      },
+      "trader_metrics_heldout_family_at_threshold": {
+        "tp": 220,
+        "fp": 15202,
+        "tn": 1078,
+        "fn": 0,
+        "predicted_positive_rate": 0.934667,
+        "prevalence": 0.013333,
+        "precision": 0.014265,
+        "recall": 1.0
+      },
+      "saturation_signature": true
+    },
+    {
+      "artifact": "v4_no_mixed",
+      "holdout_family": "mixed",
+      "checkpoint": "phase_g_state_v4_no_mixed/day_004_checkpoint.pt",
+      "device": "cuda",
+      "threshold": 0.2,
+      "edge_score_stats": {
+        "min": 0.002355,
+        "q01": 0.08066,
+        "q05": 0.335408,
+        "median": 0.403095,
+        "q95": 0.475582,
+        "q99": 0.506594,
+        "max": 0.67051,
+        "mean": 0.398969,
+        "std": 0.063071
+      },
+      "edge_metrics_at_threshold": {
+        "tp": 26580,
+        "fp": 763443,
+        "tn": 20445,
+        "fn": 724,
+        "predicted_positive_rate": 0.973904,
+        "prevalence": 0.033659,
+        "precision": 0.033645,
+        "recall": 0.973484
+      },
+      "trader_metrics_full_ood_at_threshold": {
+        "tp": 1013,
+        "fp": 72344,
+        "tn": 1643,
+        "fn": 0,
+        "predicted_positive_rate": 0.978093,
+        "prevalence": 0.013507,
+        "precision": 0.013809,
+        "recall": 1.0
+      },
+      "trader_metrics_heldout_family_at_threshold": {
+        "tp": 421,
+        "fp": 30407,
+        "tn": 672,
+        "fn": 0,
+        "predicted_positive_rate": 0.978667,
+        "prevalence": 0.013365,
+        "precision": 0.013656,
+        "recall": 1.0
+      },
+      "saturation_signature": true
+    }
+  ],
+  "environment": {
+    "git_commit": "unknown",
+    "python": "3.11.0rc1",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "torch": "2.12.0.dev20260408+cu128",
+    "cuda_available": true
+  },
+  "wall_time_seconds": 15.827
+}

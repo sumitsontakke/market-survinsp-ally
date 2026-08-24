@@ -1,0 +1,107 @@
+% ======================================================================
+% Workstream E5 - Clique failure analysis subsection.
+%
+% Insert into mlj_manuscript.tex AFTER the family-disjoint result
+% subsection and BEFORE (or in place of) the current Sec. 5.10 case study.
+%
+% Numbers verified against outputs/_phase_g_eval_results_v1.json,
+% outputs/_phase_g_eval_results_v4.json, outputs/_phase_g_features/*.csv,
+% and outputs/phase_g_test_ood/*/scenario_config.json.
+% Figure reference `\ref{fig:per-run-scatter}` assumes you also include
+% docs/remediation/E4/figures/fig_per_run_scatter.pdf.
+%
+% Suggested placement: renumber this as Sec. 5.10 and delete the current
+% case study per FIXME(audit-B5).
+% ======================================================================
+
+\subsection{Failure Modes of Feature Augmentation}
+\label{sec:failure-modes}
+
+The pooled results in Section~\ref{sec:results} report v4 as the
+stronger detector on the within-generator OOD cohort. Aggregate
+statistics, however, hide a systematic failure subset: on clique-family
+runs, the augmented network has higher average recall than v1 but also
+substantially higher dispersion, with a small subset of runs on which
+v4 strictly underperforms the baseline.
+
+Across the 50 within-generator OOD runs, v4 achieves higher per-run
+recall than v1 on 45 runs and lower recall on 5. Every one of the 5
+runs where v4 loses to v1 belongs to the \emph{clique} family. On
+those five runs v4's recall lies between 0.031 and 0.170; the
+corresponding v1 baseline recalls range from 0.242 to 0.388
+(Table~\ref{tab:v4-clique-failures}). Aggregated over all 18 clique
+runs, v4's per-run recall has mean 0.708 with standard deviation
+0.397, compared with SD 0.194 on mixed runs and SD 0.086 on ring runs.
+Figure~\ref{fig:per-run-scatter} plots the full paired comparison; the
+five failures appear below the $y=x$ diagonal in the clique-coloured
+band.
+
+\begin{table}[t]
+\centering
+\caption{Clique runs on which v4 underperforms v1. All five are
+low-intensity clique configurations; four of the five also use high
+concealment.}
+\label{tab:v4-clique-failures}
+\begin{tabular}{lrrrr}
+\hline
+Run & intensity & concealment & v1 recall & v4 recall \\
+\hline
+\texttt{OOD\_RUN011\_clique} & low & high & 0.337 & 0.031 \\
+\texttt{OOD\_RUN030\_clique} & low & medium & 0.388 & 0.093 \\
+\texttt{OOD\_RUN012\_clique} & low & high & 0.261 & 0.100 \\
+\texttt{OOD\_RUN018\_clique} & low & high & 0.297 & 0.124 \\
+\texttt{OOD\_RUN032\_clique} & low & high & 0.242 & 0.170 \\
+\hline
+\end{tabular}
+\end{table}
+
+The configuration audit makes the failure mode more specific than the
+pooled metrics alone. There are exactly five low-intensity clique runs
+in the 18-run clique subset, and all five are among the v4 failures.
+Conversely, none of the 13 medium- or high-intensity clique runs is a
+v4 loss. Low intensity alone is not sufficient to explain every model
+failure in the benchmark, because the mixed and ring subsets also
+contain low-intensity runs on which v4 still beats v1. The observed
+pattern in this cohort is therefore more precise: \emph{low-intensity
+clique} configurations form the systematic failure subset.
+
+Two alternative explanations are not supported by the raw
+configuration files. The failing cliques are not smaller than the
+successful cliques: the mean participant count is 20.6 on the five
+failures and 20.7 on the remaining clique runs. They are also not
+shorter: the mean manipulation duration is 77.2 minutes on the
+failures and 73.5 minutes on the remaining clique runs. The clearer
+artifact-level distinction is activity intensity. In the retained
+Phase-G feature representation, manipulator mean order count is 37.3
+on the five failed clique runs versus 66.8 on the remaining clique
+runs. This is consistent with a conservative interpretation: in
+low-intensity clique configurations, the engineered feature
+distributions are less separated from benign trader behaviour, and the
+feature-augmented model can lose the baseline's structural signal.
+
+We do not claim this observation establishes a causal mechanism. A
+targeted ablation would be needed to separate intensity, concealment,
+feature scaling, and operating-threshold effects. What the current
+artifacts do support is an important model-selection lesson: the
+average gain from feature augmentation is real, but it is not uniform
+over the manipulation design space. Reporting only pooled recall would
+miss the full low-intensity clique subset on which the replacement
+model silently underperforms.
+
+\subsubsection*{Operational implication}
+
+The immediate deployment implication is monitoring and validation, not
+an automatic live fallback keyed to recall. Per-run recall is available
+only in labelled evaluation cohorts, not in live surveillance. A
+deployment-grade version should therefore use labelled replay cohorts
+and benign-only stress tests to define family- and intensity-stratified
+acceptance criteria before retiring the v1 baseline. In parallel,
+Workstream E3 must compute the benign false-positive rate directly;
+class prevalence is a reference for precision, not a bound on FPR.
+
+The broader takeaway generalises beyond this specific pair of models:
+when feature augmentation lifts a detector's average performance, do
+not assume it does so uniformly. Report per-run distributions, stratify
+failure cases by known generation factors, and keep predecessor models
+available until the new model has passed stress tests on the regimes
+where the predecessor is known to retain signal.

@@ -95,6 +95,13 @@ docs/papers/*.fdb_latexmk
 docs/papers/*.synctex.gz
 docs/papers/*.bbl
 docs/papers/*.blg
+docs/papers/*.pdf
+submissions/**/*.aux
+submissions/**/*.log
+submissions/**/*.out
+tmp/
+tmp/pdf_render/
+uv.lock
 
 # --- Editor & OS cruft -------------------------------------
 .DS_Store
@@ -143,7 +150,6 @@ release/
 # --- Explicit allow-list for tracked binary examples -------
 !docs/img/*.png
 !docs/img/*.jpg
-!docs/papers/*.pdf
 !synth/tests/fixtures/**
 !detect/tests/fixtures/**
 
